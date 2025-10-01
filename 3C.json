@@ -1,0 +1,1006 @@
+{
+  "name": "3C",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0e5942b-1cb6-4c55-b63c-39f76a1df32d",
+              "name": "razão social",
+              "value": "={{ $json.body.data.callHistory.mailing_data.data[\"RAZÃO SOCIAL\"] }}{{ $json.body.data.callHistory.mailing_data.data.RAZAO_SOCIAL }}{{ $json.body.data.callHistory.mailing_data.data[\"razão social\"] }}{{ $json.body.data.callHistory.mailing_data.data[\"Razão Social\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "604d16ef-2b24-47d5-a722-3e6064f65413",
+              "name": "CNPJ",
+              "value": "={{ $json.body.data.callHistory.mailing_data.identifier }}",
+              "type": "string"
+            },
+            {
+              "id": "a39d62f7-b02c-4ab6-a5f5-ff885e0a7b8c",
+              "name": "CAIXA",
+              "value": "={{ $json.body.data.callHistory.agent.name }}",
+              "type": "string"
+            },
+            {
+              "id": "b6e5f8a5-abea-408e-baa9-01bca5f4551c",
+              "name": "TELEFONE",
+              "value": "={{ $json.body.data.callHistory.mailing_data.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "a9d5d37f-339c-4f13-8888-b5c3c086043f",
+              "name": "SID",
+              "value": "={{ $json.body.data.callHistory.sid }}",
+              "type": "string"
+            },
+            {
+              "id": "89a0e441-00de-4971-9111-381030dd3b67",
+              "name": "empresa do dia",
+              "value": "={{ $json.body.data.callHistory.campaign.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -912,
+        -64
+      ],
+      "id": "58809a67-e2d4-4e94-89c6-5cb0608680c8",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.data.callHistory.qualification.id }}",
+                    "rightValue": 162782,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    },
+                    "id": "1841b9d9-1f72-4739-89e9-ef93d30fda39"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1520,
+        -64
+      ],
+      "id": "0bb1e539-6d89-4371-ab90-cee1ccc8412c",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 📅 Data/hora atual formatada\nconst now = new Date();\nconst dataHoraFormatada = now.toLocaleString(\"pt-BR\", {\n  timeZone: \"America/Sao_Paulo\",\n  hour12: false,\n});\n\n// 📞 Pega o telefone do caminho correto\nlet numeroOriginal = $json.TELEFONE|| \"\";\n\n// 🧹 Remove o código do país (55) se existir\nnumeroOriginal = numeroOriginal.replace(/^55/, \"\");\n\n// 🔢 Extrai DDD e número\nlet ddd = numeroOriginal.slice(0, 2);\nlet numeroSemDdd = numeroOriginal.slice(2);\n\n// ➕ Adiciona 9 se o número tiver apenas 8 dígitos\nif (numeroSemDdd.length === 8) {\n  numeroSemDdd = \"9\" + numeroSemDdd;\n}\n\n// 📱 Número final formatado\nconst numeroFormatado = ddd + numeroSemDdd;\n\n// 🔁 Retorna os dados\nreturn [\n  {\n    json: {\n      telefoneFormatado: numeroFormatado,\n      dataHora: dataHoraFormatada\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        -224
+      ],
+      "id": "390dd4dc-d8cc-4db4-9dce-51dfaa4ee8e6",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -512,
+        -80
+      ],
+      "id": "4d2c6177-0b40-45c6-be45-eede4f8b4a02",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pegando os dados do item atual\nconst item = items[0];\n\n// Acessando o campo SID\nconst sid = item.json.SID;\n\n// Retornando o valor como novo output\nreturn [\n  {\n    json: {\n      SID: sid\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        -224
+      ],
+      "id": "52b6c1e3-f877-4cc9-810b-a1ebb890e8e6",
+      "name": "Code5"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        432,
+        -144
+      ],
+      "id": "858537ac-0b88-4a8e-974b-25b4f3048e83",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.google.com/macros/s/AKfycbx3qmdgsRF6i63yaBPbw3BzCV4ZaTTRksasch_pT4rJ__xS8KTO_mz8lKtpGp3OMiariQ/dev/exec",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"action\": \"run\",\n  \"name\": \"sheetApi\",\n  \"par\": {\n    \"consultor\": \"{{ $json.consultor }}\",\n    \"socio\": \"{{ $json[\"razão social\"] }}\",\n    \"cnpj\": \"{{ $json.cnpj }}\",\n    \"email\": \"{{ $json.email }}\",\n    \"telefone\": \"{{ $json.telefoneFormatado }}\",\n    \"razaoSocial\": \"{{ $json[\"razão social\"] }}\",\n    \"print\": \"{{ $json.SID }}\",\n    \"caixa\": \"{{ $json.nome_recebido }}\",\n    \"origem\": \"{{ $json.consultor }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        736,
+        -288
+      ],
+      "id": "9fc124f6-9b12-4d62-b3bf-baf315910b53",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mapeamento de nomes para resultados\nconst mapa = {\n  \"KETYLEN\": \" DISCADOR KETYLEN\",\n  \"MATHEUS\": \"DISCADOR MATHEUS\",\n  \"LACIANE\": \"DISCADOR LACIANE\",\n  \"RAYANE\": \"DISCADOR RAYANE\",\n  \"KAROLINA\": \"DISCADOR KAROLINA\",\n  \"THAYANA\": \"DISCADOR THAYANA\",\n  \"EDUARDO\": \"DISCADOR EDUARDO\",\n  \"LUCAS\": \"DISCADOR LUCAS\",\n  \"RHAQUEL\": \"DISCADOR RHAQUEL\",\n  \"KAROL SOARES\": \"DISCADOR KAROLINA SOARES\",\n  \"RAFAELLEM\": \"DISCADOR RAFAELLEM\",\n  \"MYLLENA\": \"DISCADOR MYLLENA\"\n};\n\n// Corrigido: removendo espaços com .trim()\nconst name = (items[0].json.CAIXA || \"\").trim();\n\n// Consulta ao dicionário\nconst resultado = mapa[name] || \"NOME NÃO ENCONTRADO\";\n\nreturn [\n  {\n    json: {\n      nome_recebido: name,\n      consultor: resultado\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        64
+      ],
+      "id": "d817fba8-bb3f-44f3-8790-e7182ae89586",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        272,
+        48
+      ],
+      "id": "79cfa05c-2fe0-432a-bcbd-d5692f8db210",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fd823dde-9343-4f86-8522-3d3e1d6f9db0",
+              "name": "razão social",
+              "value": "={{ $json[\"razão social\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "0000a4ef-7957-48cd-816d-714d173a5576",
+              "name": "cnpj",
+              "value": "={{ $json.CNPJ }}",
+              "type": "string"
+            },
+            {
+              "id": "3c0c8468-197c-4d2a-9d57-c6d714dc0512",
+              "name": "telefoneFormatado",
+              "value": "={{ $json.telefoneFormatado }}",
+              "type": "string"
+            },
+            {
+              "id": "9e70b9f5-eeb6-4cd9-a051-5bff5163c84f",
+              "name": "email",
+              "value": "sem@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -256,
+        -80
+      ],
+      "id": "8802f972-55ad-412a-b03f-3b09c934414d",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "31da3516-8cb2-4e9a-a626-c042d47266ef",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1776,
+        -64
+      ],
+      "id": "48369e84-2de5-4770-a879-07ad4f05ffa8",
+      "name": "Webhook",
+      "webhookId": "31da3516-8cb2-4e9a-a626-c042d47266ef"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pega o item atual\nconst item = items[0].json;\n\n// Remove tudo que não for número do CNPJ\nconst cnpjNumerico = (item.cnpj || \"\").replace(/\\D/g, \"\");\n\n// Retorna os mesmos dados, mas com cnpj limpo\nreturn [{\n  json: {\n    ...item,\n    cnpj: cnpjNumerico\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        -80
+      ],
+      "id": "cc9f5518-4922-492b-9fcf-168b8e9c1015",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "19QQajSVTygSN0hQ3aHcjy3mKoOYRMhsxeUiYTkQ0B90",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19QQajSVTygSN0hQ3aHcjy3mKoOYRMhsxeUiYTkQ0B90/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "CNPJ": "={{ $json.cnpj }}",
+            "RAZÃO SOCIAL": "={{ $json[\"razão social\"] }}",
+            "TELEFONE": "={{ $json.telefoneFormatado }}",
+            "CONSULTOR": "={{ $json.nome_recebido }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "CNPJ",
+              "displayName": "CNPJ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "RAZÃO SOCIAL",
+              "displayName": "RAZÃO SOCIAL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TELEFONE",
+              "displayName": "TELEFONE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "STATUS",
+              "displayName": "STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "CONSULTOR",
+              "displayName": "CONSULTOR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        736,
+        -96
+      ],
+      "id": "6fa39ba3-a4ef-4e8d-a28d-0568ed112708",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5dNFV9W3sz6Zx2gY",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.data.callHistory.campaign.name }}",
+                    "rightValue": "URA VENDAS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2cd8ef2b-127e-4b02-a6c8-61e421141604"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1136,
+        384
+      ],
+      "id": "6ee2761a-98b9-4876-af5c-6db40fe9005a",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0e5942b-1cb6-4c55-b63c-39f76a1df32d",
+              "name": "razão social",
+              "value": "={{ $json.body.data.callHistory.mailing_data.data[\"RAZÃO SOCIAL\"] }}{{ $json.body.data.callHistory.mailing_data.data.RAZAO_SOCIAL }}{{ $json.body.data.callHistory.mailing_data.data[\"razão social\"] }}{{ $json.body.data.callHistory.mailing_data.data[\"Razão Social\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "604d16ef-2b24-47d5-a722-3e6064f65413",
+              "name": "CNPJ",
+              "value": "={{ $json.body.data.callHistory.mailing_data.identifier }}",
+              "type": "string"
+            },
+            {
+              "id": "a39d62f7-b02c-4ab6-a5f5-ff885e0a7b8c",
+              "name": "CAIXA",
+              "value": "={{ $json.body.data.callHistory.agent.name }}",
+              "type": "string"
+            },
+            {
+              "id": "b6e5f8a5-abea-408e-baa9-01bca5f4551c",
+              "name": "TELEFONE",
+              "value": "={{ $json.body.data.callHistory.mailing_data.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "a9d5d37f-339c-4f13-8888-b5c3c086043f",
+              "name": "SID",
+              "value": "={{ $json.body.data.callHistory.sid }}",
+              "type": "string"
+            },
+            {
+              "id": "89a0e441-00de-4971-9111-381030dd3b67",
+              "name": "ura",
+              "value": "={{ $json.body.data.callHistory.campaign.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -912,
+        384
+      ],
+      "id": "55a81289-bc03-437f-b2c2-64e734655fad",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 📅 Data/hora atual formatada\nconst now = new Date();\nconst dataHoraFormatada = now.toLocaleString(\"pt-BR\", {\n  timeZone: \"America/Sao_Paulo\",\n  hour12: false,\n});\n\n// 📞 Pega o telefone do caminho correto\nlet numeroOriginal = $json.TELEFONE|| \"\";\n\n// 🧹 Remove o código do país (55) se existir\nnumeroOriginal = numeroOriginal.replace(/^55/, \"\");\n\n// 🔢 Extrai DDD e número\nlet ddd = numeroOriginal.slice(0, 2);\nlet numeroSemDdd = numeroOriginal.slice(2);\n\n// ➕ Adiciona 9 se o número tiver apenas 8 dígitos\nif (numeroSemDdd.length === 8) {\n  numeroSemDdd = \"9\" + numeroSemDdd;\n}\n\n// 📱 Número final formatado\nconst numeroFormatado = ddd + numeroSemDdd;\n\n// 🔁 Retorna os dados\nreturn [\n  {\n    json: {\n      telefoneFormatado: numeroFormatado,\n      dataHora: dataHoraFormatada\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        224
+      ],
+      "id": "638b834c-0af3-4dd6-a094-df831455e19a",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -512,
+        368
+      ],
+      "id": "e05eff90-1963-4164-a74d-ddcde3c36e4f",
+      "name": "Merge3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pegando os dados do item atual\nconst item = items[0];\n\n// Acessando o campo SID\nconst sid = item.json.SID;\n\n// Retornando o valor como novo output\nreturn [\n  {\n    json: {\n      SID: sid\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        224
+      ],
+      "id": "06a4b8f8-2646-4b77-a4d9-f4ad178cae1d",
+      "name": "Code6"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        432,
+        304
+      ],
+      "id": "62616cab-ef08-4f28-914b-84e6db603f5c",
+      "name": "Merge4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://script.google.com/macros/s/AKfycbx3qmdgsRF6i63yaBPbw3BzCV4ZaTTRksasch_pT4rJ__xS8KTO_mz8lKtpGp3OMiariQ/dev/exec",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"action\": \"run\",\n  \"name\": \"sheetApi\",\n  \"par\": {\n    \"consultor\": \"{{ $json.consultor }}\",\n    \"socio\": \"{{ $json[\"razão social\"] }}\",\n    \"cnpj\": \"{{ $json.cnpj }}\",\n    \"email\": \"{{ $json.email }}\",\n    \"telefone\": \"{{ $json.telefoneFormatado }}\",\n    \"razaoSocial\": \"{{ $json[\"razão social\"] }}\",\n    \"print\": \"{{ $json.SID }}\",\n    \"caixa\": \"{{ $json.nome_recebido }}\",\n    \"origem\": \"{{ $json.consultor }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        736,
+        160
+      ],
+      "id": "4dcf999f-4ab4-4ff9-8f3c-ba3564b43ebc",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mapeamento de nomes para resultados\nconst mapa = {\n  \"KETYLEN\": \" URA KETYLEN\",\n  \"MATHEUS\": \"URA MATHEUS\",\n  \"LACIANE\": \"URA LACIANE\",\n  \"RAYANE\": \"URA RAYANE\",\n  \"KAROLINA\": \"URA KAROLINA\",\n  \"THAYANA\": \"URA THAYANA\",\n  \"EDUARDO\": \"URA EDUARDO\",\n  \"LUCAS\": \"URA LUCAS\",\n  \"RHAQUEL\": \"URA RHAQUEL\",\n  \"KAROL SOARES\": \"URA KAROL SOARES\",\n  \"RAFAELLEM\": \"URA RAFAELLEM\",\n  \"MYLLENA\": \"URA MYLLENA\"\n};\n\n// Corrigido: removendo espaços com .trim()\nconst name = (items[0].json.CAIXA || \"\").trim();\n\n// Consulta ao dicionário\nconst resultado = mapa[name] || \"NOME NÃO ENCONTRADO\";\n\nreturn [\n  {\n    json: {\n      nome_recebido: name,\n      consultor: resultado\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -256,
+        512
+      ],
+      "id": "c0807f8c-2faf-4ade-9c28-939f306d41c1",
+      "name": "Code4"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        272,
+        496
+      ],
+      "id": "14fc9ccf-f612-402b-b757-d92c4b828a59",
+      "name": "Merge5"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fd823dde-9343-4f86-8522-3d3e1d6f9db0",
+              "name": "razão social",
+              "value": "={{ $json[\"razão social\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "0000a4ef-7957-48cd-816d-714d173a5576",
+              "name": "cnpj",
+              "value": "={{ $json.CNPJ }}",
+              "type": "string"
+            },
+            {
+              "id": "3c0c8468-197c-4d2a-9d57-c6d714dc0512",
+              "name": "telefoneFormatado",
+              "value": "={{ $json.telefoneFormatado }}",
+              "type": "string"
+            },
+            {
+              "id": "9e70b9f5-eeb6-4cd9-a051-5bff5163c84f",
+              "name": "email",
+              "value": "sem@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -256,
+        368
+      ],
+      "id": "d1e85401-4658-41a0-b573-f02e0dee9bec",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pega o item atual\nconst item = items[0].json;\n\n// Remove tudo que não for número do CNPJ\nconst cnpjNumerico = (item.cnpj || \"\").replace(/\\D/g, \"\");\n\n// Retorna os mesmos dados, mas com cnpj limpo\nreturn [{\n  json: {\n    ...item,\n    cnpj: cnpjNumerico\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        368
+      ],
+      "id": "efa169d3-85b5-4f88-a7dc-5902405f4f81",
+      "name": "Code7"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "19QQajSVTygSN0hQ3aHcjy3mKoOYRMhsxeUiYTkQ0B90",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19QQajSVTygSN0hQ3aHcjy3mKoOYRMhsxeUiYTkQ0B90/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "CNPJ": "={{ $json.cnpj }}",
+            "RAZÃO SOCIAL": "={{ $json[\"razão social\"] }}",
+            "TELEFONE": "={{ $json.telefoneFormatado }}",
+            "CONSULTOR": "={{ $json.consultor }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "CNPJ",
+              "displayName": "CNPJ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "RAZÃO SOCIAL",
+              "displayName": "RAZÃO SOCIAL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TELEFONE",
+              "displayName": "TELEFONE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "STATUS",
+              "displayName": "STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "CONSULTOR",
+              "displayName": "CONSULTOR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        736,
+        352
+      ],
+      "id": "90b8c544-cff2-42c7-a705-b91fb8b5f371",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5dNFV9W3sz6Zx2gY",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code5",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code5": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "Code6",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code6": {
+      "main": [
+        [
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge4": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        [
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge5": {
+      "main": [
+        [
+          {
+            "node": "Merge4",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Code7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code7": {
+      "main": [
+        [
+          {
+            "node": "Merge5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f1a83d60-691a-4a67-ad58-b43892ad59ab",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3bbace708eb8d645cda36185b13729ee668501f5cdd17b12c7e635d7df8ba7ca"
+  },
+  "id": "vn6m9T041dWdqTIU",
+  "tags": [
+    {
+      "createdAt": "2025-09-02T14:48:03.929Z",
+      "updatedAt": "2025-09-02T14:48:03.929Z",
+      "id": "KcWlCMqQWz8m1rhY",
+      "name": "AUTOMAÇAO"
+    }
+  ]
+}

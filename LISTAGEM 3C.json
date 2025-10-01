@@ -1,0 +1,270 @@
+{
+  "name": "LISTAGEM 3C",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "02340da6-7b44-4084-ab54-317837c20f3a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ZAaMI__iAMraezQvA7fOUTH2IoUW2CLgBH9OgkEQWtQ",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZAaMI__iAMraezQvA7fOUTH2IoUW2CLgBH9OgkEQWtQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "5567aa24-2151-477c-81ee-12cb147b8adc",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5dNFV9W3sz6Zx2gY",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  // Força CNPJ como string\n  let cnpj = String(item.json[\"CNPJ\"] || \"\");\n\n  // Força TELEFONE como string\n  let telefone = String(item.json[\"TELEFONE\"] || \"\");\n\n  // Razão Social como string\n  const razao = String(item.json[\"RAZÃO SOCIAL\"] || \"\");\n\n  // Remove tudo que não for número do telefone\n  telefone = telefone.replace(/\\D/g, \"\");\n\n  // Remove tudo que não for número do CNPJ\n  cnpj = cnpj.replace(/\\D/g, \"\");\n\n  // Formata CNPJ se tiver 14 dígitos\n  if (cnpj.length === 14) {\n    cnpj = cnpj.replace(\n      /^(\\d{2})(\\d{3})(\\d{3})(\\d{4})(\\d{2})$/,\n      \"$1.$2.$3/$4-$5\"\n    );\n  }\n\n  return {\n    json: {\n      identifier: cnpj,\n      areacodephone: telefone,\n      razao_social: razao\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "c1ac46c8-51c4-4def-b9d6-48a4658952ba",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "options": {
+          "delimiter": ";",
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "0480e769-6ed6-45e8-9787-9f7f6a09e8d5",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.3c.plus/api/v1/campaigns/145762/mailing",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer KA5ZugjQIj4LrXP8UzKbowQ90rq8C8Qp2BIlgIUp4kjfZwiCbc3BYctrC6D0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "mailing",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "delimiter",
+              "value": "\""
+            },
+            {
+              "name": "separator",
+              "value": ";"
+            },
+            {
+              "name": "has_header",
+              "value": "1"
+            },
+            {
+              "name": "is_international_mailing",
+              "value": "0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "fa5c4aec-8bf4-409d-9b17-4c1fa18ac2bb",
+      "name": "malling"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.3c.plus/api/v1/campaigns/145762/lists",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer KA5ZugjQIj4LrXP8UzKbowQ90rq8C8Qp2BIlgIUp4kjfZwiCbc3BYctrC6D0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "header[0]",
+              "value": "identifier"
+            },
+            {
+              "name": "header[1]",
+              "value": "areacodephone"
+            },
+            {
+              "name": "file_name",
+              "value": "={{ $json.file_name }}"
+            },
+            {
+              "name": "name",
+              "value": "=N8N :{{ new Date($now).toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }).replace(' ', 'T') }}\n"
+            },
+            {
+              "name": "separator",
+              "value": ";"
+            },
+            {
+              "name": "delimiter",
+              "value": "\""
+            },
+            {
+              "name": "has_header",
+              "value": "1"
+            },
+            {
+              "name": "header[2]",
+              "value": "razão social"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "d72cd760-8140-4ec5-bcb8-80238574b3a4",
+      "name": "creat lists"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "malling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "malling": {
+      "main": [
+        [
+          {
+            "node": "creat lists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "creat lists": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fcbd2643-cd98-410c-9013-b7388387b1f7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3bbace708eb8d645cda36185b13729ee668501f5cdd17b12c7e635d7df8ba7ca"
+  },
+  "id": "Ea3VVMlA3BFS7pnd",
+  "tags": [
+    {
+      "createdAt": "2025-09-24T12:49:17.360Z",
+      "updatedAt": "2025-09-24T12:49:17.360Z",
+      "id": "QE2nkInDaU8BqwUV",
+      "name": "3C CONSULTORES"
+    }
+  ]
+}

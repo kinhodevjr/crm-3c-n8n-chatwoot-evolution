@@ -1,0 +1,1172 @@
+{
+  "name": "disparo ura - 3c",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        160,
+        -160
+      ],
+      "id": "2ebf29ed-559b-425b-a4ec-b3ff33426bd1",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1_UewtmODr3Gl2bPmxtXbSS53ve0D4Re1BAt8H2YOyO8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "agentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_UewtmODr3Gl2bPmxtXbSS53ve0D4Re1BAt8H2YOyO8/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "STATUS",
+              "lookupValue": "true"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        896,
+        -144
+      ],
+      "id": "d4b0ccce-b767-4405-93da-a7f096c2fca3",
+      "name": "Get Agents List1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5dNFV9W3sz6Zx2gY",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1_UewtmODr3Gl2bPmxtXbSS53ve0D4Re1BAt8H2YOyO8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1497731765,
+          "mode": "list",
+          "cachedResultName": "indice",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_UewtmODr3Gl2bPmxtXbSS53ve0D4Re1BAt8H2YOyO8/edit#gid=1497731765"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        896,
+        -288
+      ],
+      "id": "b29e8b13-3d87-45bf-8058-f3ec15406cb2",
+      "name": "Read Index1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5dNFV9W3sz6Zx2gY",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let rawDataItems = await $input.all();\n\nlet agentsData = [];\nlet telefone = null;\nlet razaoSocial = null;\nlet cnoj = null;\nlet lastAssignedIndexValue = 0;\n\nfor (const itemWrapper of rawDataItems) {\n  const item = itemWrapper.json;\n\n  // Se for agente, guarda dados\n  if (item.INSTANCIA && item.apikey) {\n    agentsData.push({\n      instancia: item.INSTANCIA,\n      apikey: item.apikey\n    });\n  }\n\n  // Se vier da planilha de controle, guarda índice\n  if (item.hasOwnProperty('indice')) {\n    lastAssignedIndexValue = parseInt(item.indice) || 0;\n  }\n\n  // captura telefone e razão social\n  if (item.telefone) {\n    telefone = item.telefone;\n  }\n  if (item[\"RAZAO SOCIAL\"]) {\n    razaoSocial = item[\"RAZAO SOCIAL\"];\n  }\n  if (item[\"cnpj\"]) {\n    cnpj = item[\"cnpj\"];\n  }\n}\n\nreturn [{\n  json: {\n    consultores: agentsData,\n    lastAssignedIndex: lastAssignedIndexValue,\n    telefone,\n    razaoSocial,\n    cnpj\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        -144
+      ],
+      "id": "e57b1bbc-2f32-43c7-94a1-deddeabb2cdb",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst consultores = data.consultores || [];\nconst total = consultores.length;\n\nif (total === 0) {\n  return [{ json: { error: \"Nenhum consultor disponível\" } }];\n}\n\nconst currentIndex = data.lastAssignedIndex || 0;\nconst assignedIndex = currentIndex % total;\nconst nextIndex = (assignedIndex + 1) % total;\n\nreturn [{\n  json: {\n    instancia: consultores[assignedIndex].instancia,\n    apikey: consultores[assignedIndex].apikey,\n    newLastAssignedIndex: nextIndex,\n    telefone: data.telefone,           // adiciona aqui\n    razaoSocial: data.razaoSocial,\n    cnpj: data.cnpj// adiciona aqui\n  }\n}];\n"
+      },
+      "id": "4959d683-7592-41f9-b640-b6a24f085e16",
+      "name": "Selecionar Agente1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1136,
+        -160
+      ],
+      "id": "3a0004ec-e65f-4490-a76e-bf867a51d47e",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8fcea8ae-7f2e-412b-8da4-5d410b40cad5",
+              "name": "telefone",
+              "value": "={{ $json.body.telefone }}",
+              "type": "string"
+            },
+            {
+              "id": "31f141dd-3867-4f20-a2fb-57a5e1abf097",
+              "name": "RAZAO SOCIAL",
+              "value": "={{ $json.body.razaoSocial }}",
+              "type": "string"
+            },
+            {
+              "id": "c6729b2a-b004-4bee-900e-5b17bef4addd",
+              "name": "cnpj",
+              "value": "={{ $json.body.cnpj }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        16
+      ],
+      "id": "4d656b49-2077-4cc1-afe2-2bc50711c62e",
+      "name": "DADOS"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://evolution.estrelarconsultoria.com/message/sendText/{{ $json.instancia }}\n",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $json.apikey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ \"55\" + $json.telefone }}\",\n  \"text\": \"Olá! a Estrelar C6 Empresas agradece o seu contato!\\n\\nEstamos indicando o seu *cnpj: {{ $json.cnpj }}*  *empresa  {{ $json.razaoSocial }}* para garantir os benefícios gratuitos da conta PJ do C6 Bank.\\n\\n💳 Conta PJ *GRÁTIS*\\n📈 CDB Limite Garantido de *até 200 mil!*\\n📲 PIX gratuito e *ILIMITADO*\\n📊 Possibilidade de *Capital de giro*\\n📄 2.000 Boletos grátis via lote\\n💰 Maquininha *Adesão 0*\\n🤝 Gerente de relacionamento PJ 100% humanizado.\\n\\n*A seguir um gerente de contas PJ já falará com você.*\\n\\nDigite *SIM* para continuar!\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2224,
+        -144
+      ],
+      "id": "fc002f98-300c-4bc9-b2fa-68919b8c7539",
+      "name": "evo1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1_UewtmODr3Gl2bPmxtXbSS53ve0D4Re1BAt8H2YOyO8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1_UewtmODr3Gl2bPmxtXbSS53ve0D4Re1BAt8H2YOyO8/edit?gid=1497731765#gid=1497731765",
+          "mode": "url"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": 2,
+            "indice": "={{ $json.newLastAssignedIndex }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "indice",
+              "displayName": "indice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1952,
+        -352
+      ],
+      "id": "83ba13e3-e1fb-4d74-b20e-66f7009b98ff",
+      "name": "Update Index",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5dNFV9W3sz6Zx2gY",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d5f48f1e-dadb-4bc3-a6b0-9ae9a57bf158",
+              "name": "instancia",
+              "value": "={{ $json.instancia }}",
+              "type": "string"
+            },
+            {
+              "id": "28f2c15a-c10f-453b-b47c-fdc2c0fb5064",
+              "name": "apikey",
+              "value": "={{ $json.apikey }}",
+              "type": "string"
+            },
+            {
+              "id": "0693d5ba-bef1-4ea9-86e1-272e4bd6170d",
+              "name": "telefone",
+              "value": "={{ $json.telefone }}",
+              "type": "string"
+            },
+            {
+              "id": "76383d31-c4ef-4abb-b002-5bfc4e4a33ee",
+              "name": "razaoSocial",
+              "value": "={{ $json.razaoSocial }}",
+              "type": "string"
+            },
+            {
+              "id": "3083025d-0101-4cf1-9036-430a4e07c53f",
+              "name": "cnpj",
+              "value": "={{ $json.cnpj }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1952,
+        -144
+      ],
+      "id": "44201e55-1dc8-4392-9a3a-4201a95d2981",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me1",
+      "typeVersion": 1,
+      "position": [
+        2512,
+        -144
+      ],
+      "id": "0c67e9e9-3e38-426a-97a2-700debf81ccc"
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2768,
+        112
+      ],
+      "id": "f8b24ee1-d75f-4aaa-8981-7438c3da1cee",
+      "name": "Wait1",
+      "webhookId": "622f5e13-e61a-4e5b-95a9-237f5f66e645"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mapeamento de nomes para resultado\nconst mapa = {\n  \"KETYLEN\": \"URA KETYLEN\",\n  \"MATHEUS\": \"URA MATHEUS\",\n  \"LACIANE\": \"URA LACIANE\",\n  \"RAYANE\": \"URA RAYANE\",\n  \"KAROLINA\": \"URA KAROLINA\",\n  \"THAYANA\": \"URA THAYANA\",\n  \"EDUARDO\": \"URA EDUARDO\",\n  \"LUCAS\": \"URA LUCAS\",\n  \"RHAQUEL\": \"URA RHAQUEL\",\n  \"KAROL SOARES\": \"adryel_9763\",\n  \"RAFAELLEM\": \"URA RAFAELLEM\",\n  \"MYLLENA\": \"URA MYLLENA\"\n};\n\n// Corrigido: removendo espaços com .trim()\nconst name = (items[0].json.CONSULTOR || \"\").trim();\n\n// Consulta ao dicionário\nconst resultado = mapa[name] || \"NOME NÃO ENCONTRADO\";\n\n// Retorna todos os dados originais + os novos\nreturn [\n  {\n    json: {\n      ...items[0].json, // mantém CNPJ, RAZÃO SOCIAL, TELEFONE, STATUS etc\n      nome_recebido: name,\n      consultor: resultado\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        912
+      ],
+      "id": "25afb7a9-87fa-42af-bb74-d5335c88a287",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        384,
+        896
+      ],
+      "id": "436ff733-1efe-456e-9427-0d5d00c7010d",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.STATUS }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    },
+                    "id": "3bd4f55b-cd97-4e46-808a-83a90914eb7b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": "={{ true }}",
+              "outputKey": "não enviado"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ec5a21ae-f468-43ee-b14f-51dd410b936b",
+                    "leftValue": "={{ $json.STATUS }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "enviado"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        96,
+        912
+      ],
+      "id": "85ce6292-d44c-4ca1-9b4d-54f5fe8b73b9",
+      "name": "IF"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1_UewtmODr3Gl2bPmxtXbSS53ve0D4Re1BAt8H2YOyO8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "agentes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_UewtmODr3Gl2bPmxtXbSS53ve0D4Re1BAt8H2YOyO8/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "STATUS",
+              "lookupValue": "true"
+            },
+            {
+              "lookupColumn": "INSTANCIA",
+              "lookupValue": "={{ $json.consultor }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1120,
+        912
+      ],
+      "id": "a9f4616b-772a-4c8c-9640-85e4ecf20111",
+      "name": "Get Agents List",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5dNFV9W3sz6Zx2gY",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let rawDataItems = await $input.all();\n\nlet agentsData = [];\nlet telefone = null;\nlet razaoSocial = null;\nlet cnpj = null;\nlet lastAssignedIndexValue = 0;\n\nfor (const itemWrapper of rawDataItems) {\n  const item = itemWrapper.json;\n\n  // Se for agente, guarda dados\n  if (item.INSTANCIA && item.apikey) {\n    agentsData.push({\n      instancia: item.INSTANCIA,\n      apikey: item.apikey\n    });\n  }\n\n  // Se vier da planilha de controle, guarda índice\n  if (item.hasOwnProperty('indice')) {\n    lastAssignedIndexValue = parseInt(item.indice) || 0;\n  }\n\n  // captura telefone e razão social\n  if (item.telefone) {\n    telefone = item.telefone;\n  }\n  if (item[\"RAZAO SOCIAL\"]) {\n    razaoSocial = item[\"RAZAO SOCIAL\"];\n  }\n   \n  if (item[\"cnpj\"]) {\n    cnpj = item[\"cnpj\"];\n  }\n}\n\nreturn [{\n  json: {\n    consultores: agentsData,\n    lastAssignedIndex: lastAssignedIndexValue,\n    telefone,\n    razaoSocial,\n    cnpj\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1584,
+        912
+      ],
+      "id": "8f684c60-b8c0-41a6-8a3c-5ccd86463ded",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst consultores = data.consultores || [];\nconst total = consultores.length;\n\nif (total === 0) {\n  return [{ json: { error: \"Nenhum consultor disponível\" } }];\n}\n\nconst currentIndex = data.lastAssignedIndex || 0;\nconst assignedIndex = currentIndex % total;\nconst nextIndex = (assignedIndex + 1) % total;\n\nreturn [{\n  json: {\n    instancia: consultores[assignedIndex].instancia,\n    apikey: consultores[assignedIndex].apikey,\n    newLastAssignedIndex: nextIndex,\n    telefone: data.telefone,           \n    razaoSocial: data.razaoSocial,\n    cnpj: data.cnpj\n  }\n}];\n"
+      },
+      "id": "e5ed5c15-1464-40b7-850d-ffb3e24b1495",
+      "name": "Selecionar Agente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        912
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1360,
+        896
+      ],
+      "id": "dae54c22-1ba7-4898-a1f6-5ce6daf588be",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8fcea8ae-7f2e-412b-8da4-5d410b40cad5",
+              "name": "telefone",
+              "value": "={{ $json.TELEFONE }}",
+              "type": "string"
+            },
+            {
+              "id": "31f141dd-3867-4f20-a2fb-57a5e1abf097",
+              "name": "RAZAO SOCIAL",
+              "value": "={{ $json[\"RAZÃO SOCIAL\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "9e710a8c-d5b4-41c3-9dbb-bcc052192891",
+              "name": "cnpj",
+              "value": "={{ $json.CNPJ }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        1072
+      ],
+      "id": "f6730beb-2dd1-4395-8e0f-4250a702b4fc",
+      "name": "DADOS1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://evolution.estrelarconsultoria.com/message/sendText/{{ $json.instancia }}\n",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $json.apikey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $json.telefone }}\",\n  \"text\": \"Oi, *{{ $json.razaoSocial }}*! Tudo bem? 😀\\nSou *gerente de relacionamento no C6 Empresas* do escritório Estrelar Consultoria.\\nQuero te dar as boas-vindas e dizer que sua *conta C6 PJ já está prontinha pra usar* 🚀\\n\\n*Em breve vou fazer contato pra conhecer melhor a sua empresa e entender como posso ajudar no dia a dia do seu negócio*.\\n\\nPode contar comigo! 👍\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2448,
+        912
+      ],
+      "id": "684fa177-1f29-48fc-9035-a8753fb96c24",
+      "name": "evo",
+      "disabled": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d5f48f1e-dadb-4bc3-a6b0-9ae9a57bf158",
+              "name": "instancia",
+              "value": "={{ $json.instancia }}",
+              "type": "string"
+            },
+            {
+              "id": "28f2c15a-c10f-453b-b47c-fdc2c0fb5064",
+              "name": "apikey",
+              "value": "={{ $json.apikey }}",
+              "type": "string"
+            },
+            {
+              "id": "0693d5ba-bef1-4ea9-86e1-272e4bd6170d",
+              "name": "telefone",
+              "value": "={{ $json.telefone }}",
+              "type": "string"
+            },
+            {
+              "id": "76383d31-c4ef-4abb-b002-5bfc4e4a33ee",
+              "name": "razaoSocial",
+              "value": "={{ $json.razaoSocial }}",
+              "type": "string"
+            },
+            {
+              "id": "b7b4df34-2b6a-407a-964e-e9afd6bcc46b",
+              "name": "cnpj",
+              "value": "={{ $json.cnpj }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2176,
+        912
+      ],
+      "id": "734677ef-a21f-47e4-9ea2-e41650a60e30",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me",
+      "typeVersion": 1,
+      "position": [
+        2816,
+        1088
+      ],
+      "id": "86d00414-8578-4ddd-b555-1d42cc9ccce9"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ura",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -144,
+        -160
+      ],
+      "id": "1292a44b-360d-4749-87c9-e1dbde8f7cfe",
+      "name": "Webhook",
+      "webhookId": "90201846-2cda-4e17-a664-9d22679ef851"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "19QQajSVTygSN0hQ3aHcjy3mKoOYRMhsxeUiYTkQ0B90",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "LINHAS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19QQajSVTygSN0hQ3aHcjy3mKoOYRMhsxeUiYTkQ0B90/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        912
+      ],
+      "id": "9191f648-c08e-4b4f-880e-7e5426e1746e",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "AkH1RzX9FFMqh69R",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3040,
+        1136
+      ],
+      "id": "2e39d752-17d3-40ce-a8bc-88422cc25368",
+      "name": "Wait",
+      "webhookId": "50f71e3d-902b-4e4e-be0e-3e99a8094e95"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1_UewtmODr3Gl2bPmxtXbSS53ve0D4Re1BAt8H2YOyO8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1497731765,
+          "mode": "list",
+          "cachedResultName": "indice",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_UewtmODr3Gl2bPmxtXbSS53ve0D4Re1BAt8H2YOyO8/edit#gid=1497731765"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1120,
+        768
+      ],
+      "id": "d589a335-0040-42ad-9720-d329132a9d88",
+      "name": "Read Index",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5dNFV9W3sz6Zx2gY",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "19QQajSVTygSN0hQ3aHcjy3mKoOYRMhsxeUiYTkQ0B90",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "LEADS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19QQajSVTygSN0hQ3aHcjy3mKoOYRMhsxeUiYTkQ0B90/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "STATUS": "ENVIADO",
+            "CNPJ": "={{ $json.cnpj }}"
+          },
+          "matchingColumns": [
+            "CNPJ"
+          ],
+          "schema": [
+            {
+              "id": "CNPJ",
+              "displayName": "CNPJ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "RAZÃO SOCIAL",
+              "displayName": "RAZÃO SOCIAL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "TELEFONE",
+              "displayName": "TELEFONE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "STATUS",
+              "displayName": "STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CONSULTOR",
+              "displayName": "CONSULTOR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2448,
+        752
+      ],
+      "id": "9736b3d6-aa77-4cc8-8eff-359058328779",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5dNFV9W3sz6Zx2gY",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Get Agents List1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Index1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "DADOS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Agents List1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Read Index1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Selecionar Agente1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DADOS": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "evo1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Selecionar Agente1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update Index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "evo1": {
+      "main": [
+        [
+          {
+            "node": "Replace Me1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me1": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Get Agents List",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "DADOS1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Index",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Agents List": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "Selecionar Agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Selecionar Agente": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DADOS1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "evo": {
+      "main": [
+        [
+          {
+            "node": "Replace Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "evo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "IF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Index": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b3fbe11c-8d81-4f79-85f2-e28f8f7ad0ea",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3bbace708eb8d645cda36185b13729ee668501f5cdd17b12c7e635d7df8ba7ca"
+  },
+  "id": "ktRdDTN6mXUIdf9b",
+  "tags": []
+}
