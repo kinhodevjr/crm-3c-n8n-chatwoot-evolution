@@ -1,5 +1,3 @@
-tá um rascunho inicial:
-
 🚀 Integração CRM 3C Plus + n8n + Chatwoot + Evolution API
 
 Este projeto automatiza a gestão de leads, disparos de campanhas e atribuição de consultores utilizando o CRM 3C Plus, o n8n como orquestrador de fluxos, o Chatwoot para atendimento e a Evolution API para envio de mensagens no WhatsApp.
